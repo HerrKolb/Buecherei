@@ -1,0 +1,76 @@
+{% extends 'katalog/base.html' %}
+{% block title %}Bücher – Suche{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <h1 class="h3 mb-0">Bücher <small class="text-muted fs-6">{{ gesamt }} im Bestand · {{ verliehen }} verliehen</small></h1>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary btn-sm" href="{% url 'csv_export' %}?{{ query_ohne_seite }}"><i class="bi bi-download"></i> CSV-Export</a>
+    {% if darf_bearbeiten %}
+    <a class="btn btn-primary btn-sm" href="{% url 'buch_neu' %}"><i class="bi bi-plus-lg"></i> Buch hinzufügen</a>
+    {% endif %}
+  </div>
+</div>
+
+<form method="get" class="card card-body mb-3">
+  <div class="row g-2">
+    <div class="col-md-8">{{ form.q }}</div>
+    <div class="col-md-2">{{ form.sortierung }}</div>
+    <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-search"></i> Suchen</button></div>
+  </div>
+  <details class="mt-2" {% if filter_aktiv %}open{% endif %}>
+    <summary class="small text-muted">Weitere Filter</summary>
+    <div class="row g-2 mt-1">
+      <div class="col-md-3">{{ form.autor.label_tag }}{{ form.autor }}</div>
+      <div class="col-md-3">{{ form.genre.label_tag }}{{ form.genre }}</div>
+      <div class="col-md-2">{{ form.sprache.label_tag }}{{ form.sprache }}</div>
+      <div class="col-md-2">{{ form.standort.label_tag }}{{ form.standort }}</div>
+      <div class="col-md-2">{{ form.status.label_tag }}{{ form.status }}</div>
+      <div class="col-md-2">{{ form.jahr_von.label_tag }}{{ form.jahr_von }}</div>
+      <div class="col-md-2">{{ form.jahr_bis.label_tag }}{{ form.jahr_bis }}</div>
+      <div class="col-md-2 d-flex align-items-end"><a class="btn btn-link btn-sm" href="{% url 'buch_liste' %}">Filter zurücksetzen</a></div>
+    </div>
+  </details>
+</form>
+
+<p class="text-muted small">{{ anzahl }} Treffer</p>
+
+{% if seite.object_list %}
+<div class="table-responsive">
+<table class="table table-hover align-middle bg-white">
+  <thead class="table-light"><tr>
+    <th>Titel</th><th>Autor</th><th class="d-none d-md-table-cell">Jahr</th>
+    <th class="d-none d-lg-table-cell">Genre</th><th class="d-none d-lg-table-cell">Standort</th><th>Status</th>
+  </tr></thead>
+  <tbody>
+  {% for b in seite.object_list %}
+    <tr>
+      <td><a href="{% url 'buch_detail' b.pk %}" class="fw-semibold text-decoration-none">{{ b.titel }}</a>
+        {% if b.untertitel %}<div class="small text-muted">{{ b.untertitel }}</div>{% endif %}</td>
+      <td>{{ b.autor }}</td>
+      <td class="d-none d-md-table-cell">{{ b.jahr|default_if_none:"" }}</td>
+      <td class="d-none d-lg-table-cell">{{ b.genre }}</td>
+      <td class="d-none d-lg-table-cell">{{ b.standort }}</td>
+      <td>{% if b.ist_verliehen %}<span class="badge text-bg-warning">verliehen</span>{% else %}<span class="badge text-bg-success">da</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% if seite.has_other_pages %}
+<nav><ul class="pagination justify-content-center">
+  {% if seite.has_previous %}<li class="page-item"><a class="page-link" href="?{{ query_ohne_seite }}&seite={{ seite.previous_page_number }}">«</a></li>{% endif %}
+  <li class="page-item disabled"><span class="page-link">Seite {{ seite.number }} von {{ seite.paginator.num_pages }}</span></li>
+  {% if seite.has_next %}<li class="page-item"><a class="page-link" href="?{{ query_ohne_seite }}&seite={{ seite.next_page_number }}">»</a></li>{% endif %}
+</ul></nav>
+{% endif %}
+{% else %}
+<div class="text-center text-muted py-5">
+  <i class="bi bi-book fs-1"></i>
+  <p class="mt-2">{% if gesamt %}Keine Bücher gefunden.{% else %}Noch keine Bücher erfasst.{% endif %}</p>
+  {% if darf_bearbeiten and not gesamt %}
+  <a class="btn btn-primary" href="{% url 'buch_neu' %}">Erstes Buch anlegen</a>
+  <a class="btn btn-outline-primary" href="{% url 'csv_import' %}">Liste importieren</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

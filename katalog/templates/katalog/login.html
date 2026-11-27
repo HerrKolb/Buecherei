@@ -1,0 +1,11 @@
+{% extends 'katalog/base.html' %}
+{% block content %}
+<div class="card card-body mx-auto" style="max-width: 24rem">
+  <h1 class="h4">Anmelden (lokal)</h1>
+  <form method="post">{% csrf_token %}
+    {% for f in form %}{% include 'katalog/_feld.html' %}{% endfor %}
+    {% for e in form.non_field_errors %}<div class="text-danger small mb-2">{{ e }}</div>{% endfor %}
+    <button class="btn btn-primary w-100">Anmelden</button>
+  </form>
+</div>
+{% endblock %}

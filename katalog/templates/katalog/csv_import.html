@@ -1,0 +1,35 @@
+{% extends 'katalog/base.html' %}
+{% block title %}Import – Bücher{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Bücherliste importieren</h1>
+<div class="row g-4">
+  <div class="col-lg-6">
+    <form method="post" enctype="multipart/form-data" class="card card-body">{% csrf_token %}
+      {% include 'katalog/_feld.html' with f=form.datei %}
+      {% include 'katalog/_feld.html' with f=form.kodierung %}
+      <button class="btn btn-primary"><i class="bi bi-upload"></i> Importieren</button>
+    </form>
+    {% if ergebnis %}
+    <div class="card card-body mt-3">
+      <p class="mb-1"><strong>{{ ergebnis.angelegt }}</strong> Bücher angelegt.</p>
+      {% if ergebnis.uebersprungen %}<p class="mb-1">{{ ergebnis.uebersprungen|length }} übersprungen (schon vorhanden):</p>
+        <ul class="small">{% for u in ergebnis.uebersprungen %}<li>{{ u }}</li>{% endfor %}</ul>{% endif %}
+      {% if ergebnis.fehler %}<p class="mb-1 text-danger">{{ ergebnis.fehler|length }} Fehler:</p>
+        <ul class="small text-danger">{% for f in ergebnis.fehler %}<li>{{ f }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-lg-6 small">
+    <h2 class="h6">So muss die Datei aussehen</h2>
+    <p>Erste Zeile = Spaltennamen, getrennt durch Semikolon (Excel: „CSV UTF-8“ speichern) oder Komma.
+       Pflicht ist nur <code>titel</code>, alle anderen Spalten sind freiwillig – auch die ISBN.</p>
+    <p>Mögliche Spalten: {% for f in felder %}<code>{{ f }}</code>{% if not forloop.last %}, {% endif %}{% endfor %}.
+       Englische Namen (<code>title</code>, <code>author</code> …) und Varianten wie <code>Regal</code> oder <code>Bemerkung</code> werden auch erkannt.</p>
+    <pre class="bg-light p-2 rounded">titel;autor;jahr;genre;standort
+Der Hobbit;J. R. R. Tolkien;1937;Fantasy;Wohnzimmer
+Momo;Michael Ende;1973;Kinderbuch;Kinderzimmer</pre>
+    <p>Bücher, die es schon gibt, werden übersprungen: mit ISBN über die ISBN, ohne ISBN über Titel + Autor.
+       Du kannst denselben Import also gefahrlos wiederholen.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,80 @@
+{% extends 'katalog/base.html' %}
+{% block title %}{{ buch.titel }} – Bücher{% endblock %}
+{% block content %}
+<nav class="mb-3"><a href="{% url 'buch_liste' %}" class="text-decoration-none"><i class="bi bi-arrow-left"></i> Zur Suche</a></nav>
+
+<div class="row g-4">
+  <div class="col-md-3 text-center">
+    {% if buch.cover %}<img src="{{ buch.cover.url }}" alt="Cover" class="img-fluid rounded shadow-sm cover">
+    {% else %}<div class="cover-platzhalter rounded"><i class="bi bi-book"></i></div>{% endif %}
+  </div>
+  <div class="col-md-9">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+      <div>
+        <h1 class="h3 mb-0">{{ buch.titel }}</h1>
+        {% if buch.untertitel %}<p class="lead mb-1">{{ buch.untertitel }}</p>{% endif %}
+        {% if buch.autor %}<p class="text-muted">{{ buch.autor }}</p>{% endif %}
+      </div>
+      {% if darf_bearbeiten %}
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-primary btn-sm" href="{% url 'buch_bearbeiten' buch.pk %}"><i class="bi bi-pencil"></i> Bearbeiten</a>
+        {% if ist_admin %}<a class="btn btn-outline-danger btn-sm" href="{% url 'buch_loeschen' buch.pk %}"><i class="bi bi-trash"></i> Löschen</a>{% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <dl class="row mt-3 mb-0">
+      {% if buch.isbn %}<dt class="col-sm-3">ISBN</dt><dd class="col-sm-9">{{ buch.isbn }}</dd>{% endif %}
+      {% if buch.verlag %}<dt class="col-sm-3">Verlag</dt><dd class="col-sm-9">{{ buch.verlag }}</dd>{% endif %}
+      {% if buch.jahr %}<dt class="col-sm-3">Erscheinungsjahr</dt><dd class="col-sm-9">{{ buch.jahr }}</dd>{% endif %}
+      {% if buch.sprache %}<dt class="col-sm-3">Sprache</dt><dd class="col-sm-9">{{ buch.sprache }}</dd>{% endif %}
+      {% if buch.genre %}<dt class="col-sm-3">Genre</dt><dd class="col-sm-9"><a href="{% url 'buch_liste' %}?genre={{ buch.genre|urlencode }}">{{ buch.genre }}</a></dd>{% endif %}
+      {% if buch.standort %}<dt class="col-sm-3">Standort</dt><dd class="col-sm-9">{{ buch.standort }}</dd>{% endif %}
+      {% if buch.zustand %}<dt class="col-sm-3">Zustand</dt><dd class="col-sm-9">{{ buch.get_zustand_display }}</dd>{% endif %}
+      {% if buch.schlagwort_liste %}<dt class="col-sm-3">Schlagwörter</dt><dd class="col-sm-9">
+        {% for s in buch.schlagwort_liste %}<a class="badge rounded-pill text-bg-light text-decoration-none border" href="{% url 'buch_liste' %}?q={{ s|urlencode }}">{{ s }}</a> {% endfor %}</dd>{% endif %}
+    </dl>
+    {% if buch.notizen %}<p class="mt-2" style="white-space: pre-line">{{ buch.notizen }}</p>{% endif %}
+
+    <hr>
+    <h2 class="h5">Ausleihe</h2>
+    {% with a=buch.offene_ausleihe %}
+    {% if a %}
+      <div class="alert {% if a.ueberfaellig %}alert-danger{% else %}alert-warning{% endif %} d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <div>Verliehen an <strong>{{ a.ausgeliehen_an }}</strong> seit {{ a.ausgeliehen_am|date:"d.m.Y" }}
+          {% if a.faellig_am %}· zurück bis {{ a.faellig_am|date:"d.m.Y" }}{% if a.ueberfaellig %} <strong>(überfällig)</strong>{% endif %}{% endif %}
+          {% if a.notiz %}<div class="small">{{ a.notiz }}</div>{% endif %}</div>
+        {% if darf_bearbeiten %}
+        <form method="post" action="{% url 'zurueckgeben' a.pk %}">{% csrf_token %}
+          <button class="btn btn-success btn-sm"><i class="bi bi-box-arrow-in-left"></i> Zurückgegeben</button>
+        </form>
+        {% endif %}
+      </div>
+    {% else %}
+      <p class="text-success"><i class="bi bi-check-circle"></i> Verfügbar</p>
+      {% if darf_bearbeiten %}
+      <form method="post" action="{% url 'ausleihen' buch.pk %}" class="row g-2 align-items-end">{% csrf_token %}
+        <div class="col-md-4">{{ ausleihe_form.ausgeliehen_an.label_tag }}{{ ausleihe_form.ausgeliehen_an }}</div>
+        <div class="col-md-3">{{ ausleihe_form.ausgeliehen_am.label_tag }}{{ ausleihe_form.ausgeliehen_am }}</div>
+        <div class="col-md-3">{{ ausleihe_form.faellig_am.label_tag }}{{ ausleihe_form.faellig_am }}</div>
+        <div class="col-md-2 d-grid"><button class="btn btn-primary"><i class="bi bi-box-arrow-right"></i> Verleihen</button></div>
+        <div class="col-12">{{ ausleihe_form.notiz }}</div>
+      </form>
+      <datalist id="personen-liste">{% for p in personen %}<option value="{{ p }}">{% endfor %}</datalist>
+      {% endif %}
+    {% endif %}
+    {% endwith %}
+
+    {% if buch.ausleihen.all %}
+    <h3 class="h6 mt-4 text-muted">Verlauf</h3>
+    <table class="table table-sm small">
+      <thead><tr><th>An</th><th>Von</th><th>Bis</th><th>Zurück</th></tr></thead>
+      <tbody>{% for a in buch.ausleihen.all %}
+        <tr><td>{{ a.ausgeliehen_an }}</td><td>{{ a.ausgeliehen_am|date:"d.m.Y" }}</td>
+            <td>{{ a.faellig_am|date:"d.m.Y" }}</td><td>{{ a.zurueck_am|date:"d.m.Y"|default:"–" }}</td></tr>
+      {% endfor %}</tbody>
+    </table>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

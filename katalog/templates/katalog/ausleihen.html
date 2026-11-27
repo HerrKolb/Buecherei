@@ -1,0 +1,28 @@
+{% extends 'katalog/base.html' %}
+{% block title %}Ausleihen – Bücher{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">Verliehene Bücher <small class="text-muted fs-6">{{ offen|length }}</small></h1>
+{% if offen %}
+<div class="table-responsive"><table class="table align-middle bg-white">
+  <thead class="table-light"><tr><th>Buch</th><th>An</th><th>Seit</th><th>Zurück bis</th>{% if darf_bearbeiten %}<th></th>{% endif %}</tr></thead>
+  <tbody>{% for a in offen %}
+    <tr class="{% if a.ueberfaellig %}table-danger{% endif %}">
+      <td><a href="{% url 'buch_detail' a.buch.pk %}">{{ a.buch.titel }}</a><div class="small text-muted">{{ a.buch.autor }}</div></td>
+      <td>{{ a.ausgeliehen_an }}</td>
+      <td>{{ a.ausgeliehen_am|date:"d.m.Y" }}</td>
+      <td>{{ a.faellig_am|date:"d.m.Y"|default:"–" }}{% if a.ueberfaellig %} <span class="badge text-bg-danger">überfällig</span>{% endif %}</td>
+      {% if darf_bearbeiten %}<td class="text-end">
+        <form method="post" action="{% url 'zurueckgeben' a.pk %}">{% csrf_token %}<input type="hidden" name="weiter" value="ausleihen">
+          <button class="btn btn-success btn-sm">Zurückgegeben</button></form></td>{% endif %}
+    </tr>{% endfor %}</tbody>
+</table></div>
+{% else %}<p class="text-muted">Zurzeit ist kein Buch verliehen.</p>{% endif %}
+
+{% if zurueck %}
+<h2 class="h5 mt-4 text-muted">Zuletzt zurückgegeben</h2>
+<table class="table table-sm small"><tbody>{% for a in zurueck %}
+  <tr><td><a href="{% url 'buch_detail' a.buch.pk %}">{{ a.buch.titel }}</a></td><td>{{ a.ausgeliehen_an }}</td>
+      <td>{{ a.ausgeliehen_am|date:"d.m.Y" }} – {{ a.zurueck_am|date:"d.m.Y" }}</td></tr>
+{% endfor %}</tbody></table>
+{% endif %}
+{% endblock %}

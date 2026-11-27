@@ -1,0 +1,28 @@
+{% extends 'katalog/base.html' %}
+{% block title %}{% if neu %}Buch hinzufügen{% else %}{{ buch.titel }} bearbeiten{% endif %} – Bücher{% endblock %}
+{% block content %}
+<h1 class="h3 mb-3">{% if neu %}Buch hinzufügen{% else %}„{{ buch.titel }}“ bearbeiten{% endif %}</h1>
+<form method="post" enctype="multipart/form-data" class="card card-body">{% csrf_token %}
+  {% for e in form.non_field_errors %}<div class="alert alert-danger">{{ e }}</div>{% endfor %}
+  <div class="row">
+    <div class="col-md-8">{% include 'katalog/_feld.html' with f=form.titel %}</div>
+    <div class="col-md-4">{% include 'katalog/_feld.html' with f=form.autor %}</div>
+    <div class="col-md-8">{% include 'katalog/_feld.html' with f=form.untertitel %}</div>
+    <div class="col-md-4">{% include 'katalog/_feld.html' with f=form.isbn %}</div>
+    <div class="col-md-4">{% include 'katalog/_feld.html' with f=form.verlag %}</div>
+    <div class="col-md-2">{% include 'katalog/_feld.html' with f=form.jahr %}</div>
+    <div class="col-md-3">{% include 'katalog/_feld.html' with f=form.sprache %}</div>
+    <div class="col-md-3">{% include 'katalog/_feld.html' with f=form.genre %}</div>
+    <div class="col-md-6">{% include 'katalog/_feld.html' with f=form.schlagwoerter %}</div>
+    <div class="col-md-3">{% include 'katalog/_feld.html' with f=form.standort %}</div>
+    <div class="col-md-3">{% include 'katalog/_feld.html' with f=form.zustand %}</div>
+    <div class="col-12">{% include 'katalog/_feld.html' with f=form.notizen %}</div>
+    <div class="col-md-6">{% include 'katalog/_feld.html' with f=form.cover %}</div>
+  </div>
+  <div class="d-flex gap-2">
+    <button class="btn btn-primary"><i class="bi bi-check-lg"></i> Speichern</button>
+    {% if neu %}<button class="btn btn-outline-primary" name="weiteres" value="1">Speichern und nächstes</button>{% endif %}
+    <a class="btn btn-link" href="{% if buch %}{% url 'buch_detail' buch.pk %}{% else %}{% url 'buch_liste' %}{% endif %}">Abbrechen</a>
+  </div>
+</form>
+{% endblock %}

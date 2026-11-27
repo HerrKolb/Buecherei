@@ -1,0 +1,12 @@
+{% extends 'katalog/base.html' %}
+{% block title %}Löschen – Bücher{% endblock %}
+{% block content %}
+<div class="card card-body border-danger" style="max-width: 36rem">
+  <h1 class="h4">Buch löschen?</h1>
+  <p>„<strong>{{ buch.titel }}</strong>“{% if buch.autor %} von {{ buch.autor }}{% endif %} wird mit dem gesamten Ausleih-Verlauf endgültig gelöscht.</p>
+  <form method="post" class="d-flex gap-2">{% csrf_token %}
+    <button class="btn btn-danger"><i class="bi bi-trash"></i> Endgültig löschen</button>
+    <a class="btn btn-link" href="{% url 'buch_detail' buch.pk %}">Abbrechen</a>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+/* Bücher – Hauptstylesheet */
+body { background: #f7f5f0; }
+.bg-buecher { background: #5b3a29; }
+.navbar .nav-link.active { font-weight: 600; border-bottom: 2px solid #fff; }
+.cover { max-height: 320px; }
+.cover-platzhalter {
+  aspect-ratio: 2 / 3; max-width: 200px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: center;
+  background: #e9e3d8; color: #a8998a; font-size: 4rem;
+}
+.table a { color: #5b3a29; }
+.btn-primary { --bs-btn-bg: #7a4e36; --bs-btn-border-color: #7a4e36;
+  --bs-btn-hover-bg: #5b3a29; --bs-btn-hover-border-color: #5b3a29;
+  --bs-btn-active-bg: #4a2f21; --bs-btn-active-border-color: #4a2f21; }
+.btn-outline-primary { --bs-btn-color: #7a4e36; --bs-btn-border-color: #7a4e36;
+  --bs-btn-hover-bg: #7a4e36; --bs-btn-hover-border-color: #7a4e36; --bs-btn-active-bg: #5b3a29; }
+.alert-error { background-color: #f8d7da; border-color: #f5c2c7; color: #842029; }
